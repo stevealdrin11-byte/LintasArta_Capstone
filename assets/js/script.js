@@ -52,6 +52,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const filter = document.getElementById(id);
         if (filter) filter.addEventListener(id === 'patrol-search' ? 'input' : 'change', renderPatrolDashboard);
     });
+    const patrolPrintButton = document.getElementById('patrol-print-button');
+    if (patrolPrintButton) patrolPrintButton.addEventListener('click', printPatrolReports);
     const patrolStatusSummary = document.getElementById('patrol-status-summary');
     if (patrolStatusSummary) {
         patrolStatusSummary.addEventListener('click', function (event) {
@@ -64,8 +66,6 @@ document.addEventListener("DOMContentLoaded", function () {
             renderPatrolDashboard();
         });
     }
-    const patrolPrintButton = document.getElementById('patrol-print-button');
-    if (patrolPrintButton) patrolPrintButton.addEventListener('click', printPatrolReports);
     const patrolPdfWeekSelect = document.getElementById('patrol-pdf-week-select');
     if (patrolPdfWeekSelect) patrolPdfWeekSelect.addEventListener('change', renderSelectedPatrolPdfWeek);
     const patrolPdfSearch = document.getElementById('patrol-pdf-search');
@@ -1865,7 +1865,7 @@ function renderPatrolDashboard() {
     renderPatrolReportList(filteredReports);
 }
 
-function printPatrolReports() {
+async function printPatrolReports() {
     const dateFrom = document.getElementById('patrol-date-from').value;
     const dateTo = document.getElementById('patrol-date-to').value;
     if (dateFrom && dateTo && dateFrom > dateTo) {
@@ -1887,15 +1887,7 @@ function printPatrolReports() {
     const statusLabel = statusSelect.value
         ? statusSelect.selectedOptions[0].textContent
         : 'Semua status';
-    const periodLabel = dateFrom && dateTo
-        ? `${formatPatrolDate(dateFrom)} - ${formatPatrolDate(dateTo)}`
-        : dateFrom
-            ? `Mulai ${formatPatrolDate(dateFrom)}`
-            : dateTo
-                ? `Sampai ${formatPatrolDate(dateTo)}`
-                : 'Semua tanggal';
     const search = document.getElementById('patrol-search').value.trim();
-    const printedAt = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
     const reportDates = reports
         .map(report => String(report.tanggal || '').slice(0, 10))
         .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date))
@@ -1905,20 +1897,18 @@ function printPatrolReports() {
         .filter(Boolean)
         .map(match => match[1])
         .sort();
-    const technicians = [...new Set(reports.map(report => String(report.username || '').trim()).filter(Boolean))];
-    const locations = [...new Set(reports.map(report => String(report.lokasi_area || '').trim()).filter(Boolean))];
     const actualPeriod = reportDates.length > 1
         ? `${formatPatrolDate(reportDates[0])} s.d. ${formatPatrolDate(reportDates[reportDates.length - 1])}`
-        : reportDates.length === 1
+        : reportDates.length
             ? formatPatrolDate(reportDates[0])
             : 'Tanggal tidak tersedia';
-    const summaryPeriod = !dateFrom && !dateTo
-        ? actualPeriod
-        : dateFrom && dateTo
-            ? periodLabel
-            : dateFrom
-                ? `${formatPatrolDate(dateFrom)} s.d. ${reportDates.length ? formatPatrolDate(reportDates[reportDates.length - 1]) : 'seterusnya'}`
-                : `${reportDates.length ? formatPatrolDate(reportDates[0]) : 'sebelumnya'} s.d. ${formatPatrolDate(dateTo)}`;
+    const periodLabel = dateFrom && dateTo
+        ? `${formatPatrolDate(dateFrom)} - ${formatPatrolDate(dateTo)}`
+        : dateFrom
+            ? `Mulai ${formatPatrolDate(dateFrom)}`
+            : dateTo
+                ? `Sampai ${formatPatrolDate(dateTo)}`
+                : actualPeriod;
     const timeLabel = reportTimes.length
         ? `${reportTimes[0]} - ${reportTimes[reportTimes.length - 1]} WITA`
         : 'Waktu tidak tercatat';
@@ -1932,13 +1922,12 @@ function printPatrolReports() {
         `Revisi ${statusCounts['Perlu Revisi'] || 0}`,
         `Disetujui ${statusCounts.Disetujui || 0}`
     ].join(' · ');
-    const focusSummary = technicianSelect.value
-        ? `Laporan teknisi ${technicianLabel}`
-        : 'Pemeriksaan kondisi dan potensi ancaman';
+    const locations = [...new Set(reports.map(report => String(report.lokasi_area || '').trim()).filter(Boolean))];
     const coverageSummary = locations.length
         ? `${locations.slice(0, 2).join(', ')}${locations.length > 2 ? `, dan ${locations.length - 2} lokasi lainnya` : ''}`
         : 'Lokasi tidak tercatat';
-    const reportRows = reports.map((report, index) => {
+    const printedAt = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+    const reportCards = reports.map((report, index) => {
         const status = normalizePatrolStatus(report.status_laporan);
         const statusClass = status === 'Disetujui'
             ? 'approved'
@@ -1951,29 +1940,46 @@ function printPatrolReports() {
         const longitude = validCoordinate(report.longitude, -180, 180);
         const coordinates = latitude === null || longitude === null
             ? 'Koordinat tidak tersedia'
-            : `${latitude.toFixed(7)}<br>${longitude.toFixed(7)}`;
-        const dateTime = String(report.tanggal || '');
-        const timeMatch = dateTime.match(/[T ](\d{2}:\d{2})(?::\d{2})?/);
-        const timeLabel = timeMatch ? `${timeMatch[1]} WITA` : 'Waktu tidak tersedia';
+            : `${latitude.toFixed(7)}, ${longitude.toFixed(7)}`;
+        const timeMatch = String(report.tanggal || '').match(/[T ](\d{2}:\d{2})(?::\d{2})?/);
+        const reportTime = timeMatch ? `${timeMatch[1]} WITA` : 'Waktu tidak tersedia';
         const photo = report.foto_tersedia === true
-            ? `<div><img class="print-photo" src="api/get_patrol_photo.php?report_id=${encodeURIComponent(String(Number(report.id)))}" alt="Bukti foto patroli laporan ${index + 1}"><span class="print-photo-fallback" hidden>Foto tidak dapat dimuat</span></div>`
+            ? `<div><img class="print-photo" src="api/get_patrol_photo.php?report_id=${encodeURIComponent(String(report.id))}" alt="Bukti foto patroli laporan ${index + 1}"><span class="print-photo-fallback" hidden>Foto tidak dapat dimuat</span></div>`
             : '<span class="print-photo-fallback">Foto bukti belum tersedia</span>';
         return `
-            <tr>
-                <td class="print-number">${index + 1}</td>
-                <td>${photo}</td>
-                <td><strong>${escapeHtml(formatPatrolDate(report.tanggal))}</strong><span class="print-subtext">${escapeHtml(timeLabel)}</span></td>
-                <td class="print-coordinate">${coordinates}</td>
-                <td><span class="print-location">${escapeHtml(report.lokasi_area || 'Lokasi tidak tersedia')}</span><span class="print-subtext">Teknisi: ${escapeHtml(report.username || 'Tidak diketahui')}</span></td>
-                <td class="print-result">
+            <article class="print-report-card">
+                <header class="print-report-heading">
+                    <div>
+                        <h3 class="print-report-title"><span class="print-number">${index + 1}.</span>${escapeHtml(report.lokasi_area || 'Lokasi tidak tersedia')}</h3>
+                        <span class="print-subtext">${escapeHtml(formatPatrolDate(report.tanggal))} · ${escapeHtml(reportTime)} · Teknisi: ${escapeHtml(report.username || 'Tidak diketahui')}</span>
+                    </div>
                     <span class="print-status ${statusClass}">${escapeHtml(status)}</span>
-                    <p><strong>Fisik:</strong> ${escapeHtml(report.kondisi_fisik || 'Tidak dicatat')}</p>
-                    <p><strong>Potensi ancaman:</strong> ${escapeHtml(report.potensi_ancaman || 'Tidak dicatat')}</p>
-                    <p class="print-result-meta"><strong>Catatan:</strong> ${escapeHtml(report.catatan || 'Tidak dicatat')}</p>
-                </td>
-            </tr>
+                </header>
+                <div class="print-report-body">
+                    <div>${photo}</div>
+                    <div class="print-report-fields">
+                        <div class="print-detail">
+                            <p class="print-detail-label">Titik koordinat</p>
+                            <p class="print-detail-value print-coordinate">${escapeHtml(coordinates)}</p>
+                        </div>
+                        <div class="print-detail">
+                            <p class="print-detail-label">Kondisi fisik</p>
+                            <p class="print-detail-value">${escapeHtml(report.kondisi_fisik || 'Tidak dicatat')}</p>
+                        </div>
+                        <div class="print-detail">
+                            <p class="print-detail-label">Potensi ancaman</p>
+                            <p class="print-detail-value">${escapeHtml(report.potensi_ancaman || 'Tidak dicatat')}</p>
+                        </div>
+                        <div class="print-detail">
+                            <p class="print-detail-label">Catatan</p>
+                            <p class="print-detail-value">${escapeHtml(report.catatan || 'Tidak dicatat')}</p>
+                        </div>
+                    </div>
+                </div>
+            </article>
         `;
     }).join('');
+
     const printContent = document.getElementById('patrol-print-content');
     printContent.innerHTML = `
         <header class="print-header">
@@ -1982,71 +1988,80 @@ function printPatrolReports() {
                 <p class="print-subtitle">Sistem Pemeliharaan Infrastruktur OSP Lintasarta Samarinda</p>
                 <p class="print-generated">Dicetak pada ${escapeHtml(printedAt)} · ${reports.length} laporan</p>
             </div>
-            <img class="print-logo" src="assets/images/logo.png" alt="Lintasarta">
+            <img class="print-logo" src="assets/images/logo.png" alt="Logo Lintasarta">
         </header>
-        <section class="print-summary" aria-label="Filter laporan yang dicetak">
-            <div class="print-summary-item"><span class="print-label">Tanggal patroli:</span><span class="print-value">${escapeHtml(summaryPeriod)}</span></div>
+        <section class="print-summary" aria-label="Ringkasan laporan patroli">
+            <div class="print-summary-item"><span class="print-label">Tanggal patroli:</span><span class="print-value">${escapeHtml(periodLabel)}</span></div>
             <div class="print-summary-item"><span class="print-label">Total kegiatan:</span><span class="print-value">${reports.length} laporan</span></div>
             <div class="print-summary-item"><span class="print-label">Waktu operasional:</span><span class="print-value">${escapeHtml(timeLabel)}</span></div>
-            <div class="print-summary-item"><span class="print-label">Fokus patroli:</span><span class="print-value">${escapeHtml(focusSummary)}</span></div>
+            <div class="print-summary-item"><span class="print-label">Teknisi:</span><span class="print-value">${escapeHtml(technicianLabel)}</span></div>
             <div class="print-summary-item"><span class="print-label">Wilayah cakupan:</span><span class="print-value">${escapeHtml(coverageSummary)}</span></div>
             <div class="print-summary-item"><span class="print-label">Status ringkasan:</span><span class="print-value">${escapeHtml(statusSummary)}</span></div>
-            ${technicianSelect.value ? `<div class="print-summary-item"><span class="print-label">Teknisi terpilih:</span><span class="print-value">${escapeHtml(technicianLabel)}</span></div>` : ''}
+            ${statusSelect.value ? `<div class="print-summary-item"><span class="print-label">Filter status:</span><span class="print-value">${escapeHtml(statusLabel)}</span></div>` : ''}
             ${search ? `<div class="print-summary-item"><span class="print-label">Pencarian:</span><span class="print-value">${escapeHtml(search)}</span></div>` : ''}
         </section>
         <h2 class="print-section-title">DETAIL HASIL PEMANTAUAN LAPANGAN</h2>
-        <table class="print-report-table">
-            <colgroup>
-                <col style="width: 4%">
-                <col style="width: 15%">
-                <col style="width: 11%">
-                <col style="width: 13%">
-                <col style="width: 18%">
-                <col style="width: 39%">
-            </colgroup>
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>Bukti foto</th>
-                    <th>Waktu patroli</th>
-                    <th>Titik koordinat</th>
-                    <th>Lokasi / area</th>
-                    <th>Kondisi & hasil patroli</th>
-                </tr>
-            </thead>
-            <tbody>${reportRows}</tbody>
-        </table>
+        <section class="print-report-list" aria-label="Daftar laporan patroli">${reportCards}</section>
+        <section class="print-signatures" aria-label="Kolom tanda tangan">
+            <div>
+                <p>Mengetahui,</p>
+                <p>Pimpinan</p>
+                <div class="print-signature-space"></div>
+                <div class="print-signature-line"></div>
+                <p class="print-signature-name">( Nama / Jabatan )</p>
+            </div>
+            <div>
+                <p>Pelaksana,</p>
+                <p>Teknisi Patroli</p>
+                <div class="print-signature-space"></div>
+                <div class="print-signature-line"></div>
+                <p class="print-signature-name">( Nama Teknisi )</p>
+            </div>
+        </section>
     `;
-    const printImages = Array.from(printContent.querySelectorAll('img'));
-    if (!printImages.length) {
-        window.print();
-        return;
-    }
+    printContent.setAttribute('aria-hidden', 'false');
 
-    const imageLoads = printImages.map(image => new Promise(resolve => {
+    const button = document.getElementById('patrol-print-button');
+    const previousTitle = document.title;
+    const filenamePeriod = reportDates.length ? reportDates[0] : 'rekap';
+    button.disabled = true;
+    button.textContent = 'Menyiapkan PDF...';
+
+    const images = Array.from(printContent.querySelectorAll('img'));
+    const imageLoads = images.map(image => new Promise(resolve => {
         let settled = false;
-        const finish = () => {
+        const finish = loaded => {
             if (settled) return;
             settled = true;
             window.clearTimeout(timeoutId);
+            if (!loaded) {
+                image.hidden = true;
+                if (image.classList.contains('print-photo') && image.nextElementSibling) {
+                    image.nextElementSibling.hidden = false;
+                }
+            }
             resolve();
         };
-        const showFallback = () => {
-            image.hidden = true;
-            if (image.classList.contains('print-photo')) {
-                image.nextElementSibling.hidden = false;
-            }
-            finish();
-        };
-        const timeoutId = window.setTimeout(showFallback, 8000);
-        image.addEventListener('load', finish, { once: true });
-        image.addEventListener('error', showFallback, { once: true });
-        if (image.complete) {
-            if (image.naturalWidth === 0) showFallback();
-            else finish();
-        }
+        const timeoutId = window.setTimeout(() => finish(false), 8000);
+        image.addEventListener('load', () => finish(true), { once: true });
+        image.addEventListener('error', () => finish(false), { once: true });
+        if (image.complete) finish(image.naturalWidth > 0);
     }));
-    Promise.all(imageLoads).then(() => window.print());
+
+    try {
+        await Promise.all(imageLoads);
+        document.title = `Laporan Patroli ${filenamePeriod}`;
+        window.print();
+    } catch (error) {
+        console.error('Gagal menyiapkan cetak laporan patroli:', error);
+        showPatrolMessage('Laporan belum dapat disiapkan untuk dicetak. Silakan coba lagi.');
+    } finally {
+        document.title = previousTitle;
+        printContent.innerHTML = '';
+        printContent.setAttribute('aria-hidden', 'true');
+        button.disabled = false;
+        button.innerHTML = '<i class="ph ph-printer mr-1"></i> Cetak / Simpan PDF';
+    }
 }
 
 function renderPatrolMap(reports) {
