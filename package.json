@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@tesseract.js-data/ind": "^1.0.0",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0"
+  }
+}

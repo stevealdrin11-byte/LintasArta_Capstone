@@ -1,0 +1,8 @@
+USE capstone_lintasarta;
+
+CREATE TABLE IF NOT EXISTS patrol_report_photos (
+    report_id INT NOT NULL PRIMARY KEY,
+    filename VARCHAR(64) NOT NULL UNIQUE,
+    uploaded_by INT NOT NULL,
+    uploaded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;

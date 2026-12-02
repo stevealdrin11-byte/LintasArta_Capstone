@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PT Aplikanusa Lintasarta - Cabang Samarinda & Kalimantan Timur</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-blue': '#003366',
+                        'brand-navy': '#001f3f',
+                        'brand-sky': '#0077b6',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <!-- CSS Animasi Slide-Up Setengah -->
+    <style>
+        @keyframes slideUpHalf {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-slide-up {
+            animation: slideUpHalf 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+        @media print {
+            html,
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+            body * {
+                visibility: hidden !important;
+            }
+            #patrol-print-content,
+            #patrol-print-content * {
+                visibility: visible !important;
+            }
+            #patrol-print-content {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 5mm 9mm 9mm;
+                color: #0f172a;
+                background: #fff;
+                font-family: Arial, sans-serif;
+                font-size: 8pt;
+                line-height: 1.3;
+            }
+            #patrol-print-content .print-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                margin-bottom: 10px;
+                padding-bottom: 8px;
+                border-bottom: 2px solid #2563eb;
+            }
+            #patrol-print-content .print-subtitle {
+                margin: 3px 0 0;
+                color: #475569;
+                font-size: 8pt;
+                font-weight: 500;
+            }
+            #patrol-print-content h1 {
+                margin: 0;
+                color: #1e293b;
+                font-size: 15pt;
+                letter-spacing: 0.02em;
+            }
+            #patrol-print-content .print-generated {
+                margin: 3px 0 0;
+                color: #64748b;
+                font-size: 7.5pt;
+            }
+            #patrol-print-content .print-summary {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 5px 18px;
+                margin-bottom: 10px;
+                padding: 8px 10px;
+                border: 1px solid #cbd5e1;
+                border-radius: 7px;
+                background: #f8fafc !important;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+            #patrol-print-content .print-summary-item {
+                display: grid;
+                grid-template-columns: minmax(105px, 34%) minmax(0, 1fr);
+                gap: 8px;
+                align-items: baseline;
+                min-width: 0;
+            }
+            #patrol-print-content .print-label {
+                color: #475569;
+                font-size: 7.5pt;
+                font-weight: 600;
+            }
+            #patrol-print-content .print-value {
+                display: block;
+                color: #0f172a;
+                font-weight: 500;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            #patrol-print-content .print-logo {
+                display: block;
+                width: 28mm;
+                max-height: 12mm;
+                object-fit: contain;
+            }
+            #patrol-print-content .print-section-title {
+                margin: 0 0 6px;
+                color: #334155;
+                font-size: 9pt;
+                font-weight: 700;
+            }
+            #patrol-print-content .print-report-table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+                font-size: 7.5pt;
+            }
+            #patrol-print-content .print-report-table th,
+            #patrol-print-content .print-report-table td {
+                border: 1px solid #94a3b8;
+                padding: 4px 5px;
+                text-align: left;
+                vertical-align: top;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            #patrol-print-content .print-report-table th {
+                background: #eaf0f8 !important;
+                color: #1e293b;
+                font-size: 7pt;
+                font-weight: 700;
+                text-align: center;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+            #patrol-print-content .print-report-table thead {
+                display: table-header-group;
+            }
+            #patrol-print-content .print-status {
+                display: inline-block;
+                margin-bottom: 3px;
+                padding: 2px 6px;
+                border: 1px solid #cbd5e1;
+                border-radius: 10px;
+                font-size: 6.5pt;
+                font-weight: 700;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+            #patrol-print-content .print-status.pending {
+                border-color: #f59e0b;
+                background: #fffbeb !important;
+                color: #92400e;
+            }
+            #patrol-print-content .print-status.revision {
+                border-color: #f43f5e;
+                background: #fff1f2 !important;
+                color: #9f1239;
+            }
+            #patrol-print-content .print-status.approved {
+                border-color: #10b981;
+                background: #ecfdf5 !important;
+                color: #065f46;
+            }
+            #patrol-print-content .print-status.other {
+                background: #f1f5f9 !important;
+                color: #334155;
+            }
+            #patrol-print-content .print-report-table .print-number {
+                text-align: center;
+                font-weight: 700;
+            }
+            #patrol-print-content .print-photo {
+                display: block;
+                width: 100%;
+                height: 22mm;
+                border: 1px solid #cbd5e1;
+                border-radius: 4px;
+                object-fit: cover;
+            }
+            #patrol-print-content [hidden] {
+                display: none !important;
+            }
+            #patrol-print-content .print-photo-fallback {
+                display: flex;
+                min-height: 22mm;
+                align-items: center;
+                justify-content: center;
+                border: 1px dashed #cbd5e1;
+                border-radius: 4px;
+                color: #64748b;
+                font-size: 7pt;
+                text-align: center;
+            }
+            #patrol-print-content .print-coordinate {
+                color: #1d4ed8;
+                font-family: Consolas, monospace;
+                font-size: 7pt;
+                font-weight: 600;
+            }
+            #patrol-print-content .print-location {
+                font-weight: 700;
+            }
+            #patrol-print-content .print-subtext {
+                display: block;
+                margin-top: 3px;
+                color: #64748b;
+                font-size: 7pt;
+            }
+            #patrol-print-content .print-result p {
+                margin: 2px 0;
+            }
+            #patrol-print-content .print-result .print-result-meta {
+                margin-top: 4px;
+                padding-top: 4px;
+                border-top: 1px solid #cbd5e1;
+                color: #475569;
+                font-size: 7pt;
+            }
+            #patrol-print-content .print-report-table tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen selection:bg-brand-blue selection:text-white">
+
+    <!-- Top Status Bar -->
+    <div class="bg-brand-navy text-white text-[11px] px-6 py-2.5 flex items-center justify-between border-b border-slate-800/80 sticky top-0 z-50 backdrop-blur-md shadow-sm">
+        <div class="font-semibold tracking-wide flex items-center space-x-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>PT APLIKANUSA LINTASARTA <span class="text-slate-400 font-normal">· CABANG SAMARINDA & KALIMANTAN TIMUR</span></span>
+        </div>
+        <div class="hidden md:flex items-center space-x-6 text-slate-300">
+            <span><i class="ph ph-envelope-simple mr-1 text-sky-400"></i> samarinda@lintasarta.co.id</span>
+            <span><i class="ph ph-map-pin mr-1 text-sky-400"></i> Jl. Wijaya Kusuma XII, Samarinda</span>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm sticky top-[37px] z-40 transition-all relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer group" onclick="switchView('client'); switchPage('hero')">
+                <img src="assets/images/logo.png" alt="Logo Lintasarta" class="h-10 w-auto flex-none object-contain group-hover:scale-105 transition" onerror="this.src='https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=120&q=80'">
+            </div>
+            
+            <nav class="hidden lg:flex items-center space-x-8 text-sm font-semibold text-slate-700">
+                <a href="javascript:void(0)" id="nav-hero" onclick="switchView('client'); switchPage('hero')" class="hover:text-brand-blue transition">Beranda</a>
+                <a href="javascript:void(0)" id="nav-tentang" onclick="switchView('client'); switchPage('tentang')" class="hover:text-brand-blue transition">Tentang Kami</a>
+                <a href="javascript:void(0)" id="nav-layanan" onclick="switchView('client'); switchPage('layanan')" class="hover:text-brand-blue transition">Layanan Kami</a>
+                <a href="javascript:void(0)" id="nav-portofolio" onclick="switchView('client'); switchPage('portofolio')" class="hover:text-brand-blue transition">Portofolio</a>
+                <a href="javascript:void(0)" id="nav-berita" onclick="switchView('client'); switchPage('berita')" class="hover:text-brand-blue transition">Berita</a>
+            </nav>
+
+            <div class="flex flex-none items-center space-x-2 sm:space-x-4">
+                <!-- Tombol Nomor Telepon (Tampil saat belum login / publik) -->
+                <a href="tel:0541743890" id="phone-contact-btn" class="flex items-center space-x-2.5 px-2.5 sm:px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                    <i class="ph ph-phone-call text-base text-brand-blue"></i>
+                    <span class="hidden sm:inline">(0541) 743-890</span>
+                </a>
+
+                <!-- Kotak Informasi User (Hanya Muncul Saat Login Admin) -->
+                <div id="user-info-bar" class="hidden items-center space-x-1 sm:space-x-3 bg-slate-100 px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 shadow-inner">
+                    <div class="hidden sm:block text-right text-xs">
+                        <span id="logged-user-name" class="font-bold block text-slate-800">Steve Aldrin</span>
+                        <span id="logged-user-role" class="text-[10px] text-slate-500">(Pimpinan)</span>
+                    </div>
+                    <button onclick="switchView('admin')" class="px-2 sm:px-3 py-1.5 bg-brand-blue hover:bg-blue-800 text-white font-bold rounded-xl text-xs transition flex items-center shadow">
+                        <i class="ph ph-squares-four sm:mr-1 text-sm"></i><span class="hidden sm:inline">Dashboard</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="px-2 sm:px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-xl text-xs transition">
+                        Keluar
+                    </button>
+                </div>
+                <button type="button" id="mobile-nav-toggle" onclick="toggleMobileNav()" aria-controls="mobile-nav" aria-expanded="false" aria-label="Buka navigasi" class="lg:hidden relative z-50 flex h-11 w-11 flex-none touch-manipulation items-center justify-center rounded-xl border border-slate-300 bg-white text-brand-blue shadow-sm hover:bg-slate-50 transition">
+                    <i class="ph ph-list text-2xl"></i>
+                </button>
+            </div>
+        </div>
+        <nav id="mobile-nav" class="hidden lg:hidden absolute top-full left-0 right-0 bg-white border-b border-slate-200 shadow-lg px-4 py-3" aria-label="Navigasi utama">
+            <div class="max-w-7xl mx-auto grid gap-1 text-sm font-semibold text-slate-700">
+                <button type="button" onclick="switchView('client'); switchPage('hero')" class="text-left px-4 py-3 rounded-xl hover:bg-slate-50">Beranda</button>
+                <button type="button" onclick="switchView('client'); switchPage('tentang')" class="text-left px-4 py-3 rounded-xl hover:bg-slate-50">Tentang Kami</button>
+                <button type="button" onclick="switchView('client'); switchPage('layanan')" class="text-left px-4 py-3 rounded-xl hover:bg-slate-50">Layanan Kami</button>
+                <button type="button" onclick="switchView('client'); switchPage('portofolio')" class="text-left px-4 py-3 rounded-xl hover:bg-slate-50">Portofolio</button>
+                <button type="button" onclick="switchView('client'); switchPage('berita')" class="text-left px-4 py-3 rounded-xl hover:bg-slate-50">Berita</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- VIEW 1: CLIENT PORTAL PUBLIK -->
+    <main id="view-client" class="flex-grow">
+        
+        <!-- HALAMAN 1: BERANDA -->
+        <div id="page-hero" class="client-page space-y-0">
+            <section class="relative overflow-hidden bg-gradient-to-br from-brand-navy via-brand-blue to-slate-900 px-6 py-16 text-white md:py-24">
+                <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px]"></div>
+                <div class="max-w-7xl mx-auto relative z-10 grid gap-8 md:grid-cols-2 md:gap-12 items-center">
+                    <div class="space-y-6 md:py-6">
+                        <span class="px-4 py-1.5 bg-sky-500/20 border border-sky-400/30 text-sky-300 rounded-full text-xs font-bold tracking-wide uppercase inline-flex items-center shadow-sm">
+                            <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse mr-2"></span> Solusi Infrastruktur IT & Jaringan Andal di Kalimantan Timur
+                        </span>
+                        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                            Solusi Konektivitas & Jaringan Komputer Terbaik untuk Perusahaan Anda
+                        </h1>
+                        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                            Mendukung produktivitas operasional perkantoran dan bisnis di Samarinda serta wilayah IKN dengan layanan jaringan internet berkecepatan tinggi yang stabil.
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <button onclick="switchPage('layanan')" class="px-6 py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl text-xs shadow-xl shadow-sky-500/20 transition">Lihat Layanan Kami</button>
+                            <button onclick="switchPage('tentang')" class="px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs border border-white/20 backdrop-blur-sm transition">Tentang Kami</button>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-3xl border border-white/15 shadow-2xl ring-1 ring-white/10">
+                        <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80" alt="Infrastruktur Data Center" class="w-full h-80 md:h-[400px] object-cover group-hover:scale-105 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-brand-navy/60 via-transparent to-transparent"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TENTANG KAMI DI BERANDA -->
+            <section class="border-b border-slate-100 bg-gradient-to-b from-white to-slate-50 px-6 py-14 md:py-20">
+                <div class="max-w-7xl mx-auto grid gap-8 md:grid-cols-2 md:gap-12 items-center">
+                    <div class="group relative overflow-hidden rounded-3xl border border-slate-200 shadow-xl">
+                        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="Tim Lintasarta" class="h-72 w-full object-cover transition duration-700 group-hover:scale-105 md:h-96">
+                        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-navy/25 via-transparent to-transparent"></div>
+                    </div>
+                    <div class="space-y-4">
+                        <span class="text-brand-blue font-bold text-xs uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-full border border-blue-100">Sekilas Tentang Kami</span>
+                        <h2 class="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-4xl">Mitra Terpercaya Transformasi Digital di Kaltim</h2>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            PT Aplikanusa Lintasarta Cabang Samarinda menyediakan layanan komunikasi data, internet korporat, cloud computing, dan keamanan informasi guna mendukung instansi pemerintah maupun sektor swasta di wilayah Kalimantan Timur dan sekitarnya.
+                        </p>
+                        <button onclick="switchPage('tentang')" class="text-xs font-bold text-brand-blue flex items-center hover:underline pt-2">
+                            Pelajari lebih lanjut <i class="ph ph-arrow-right ml-1 font-bold"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BERITA TERBARU DI BERANDA -->
+            <section class="border-b border-slate-200/60 bg-slate-50 px-6 py-14 md:py-20">
+                <div class="max-w-7xl mx-auto space-y-6 md:space-y-10">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200/80 pb-6">
+                        <div class="space-y-2 max-w-2xl">
+                            <span class="text-brand-blue font-bold text-xs uppercase tracking-wider bg-white px-3 py-1 rounded-full border border-slate-200 inline-block">Informasi & Kegiatan</span>
+                            <h2 class="text-3xl font-extrabold text-slate-900">Berita Terbaru Lintasarta Samarinda</h2>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                Ikuti perkembangan terkini seputar layanan infrastruktur, kegiatan operasional, dan siaran pers perusahaan.
+                            </p>
+                        </div>
+                        <div>
+                            <button onclick="switchPage('berita')" class="inline-flex items-center space-x-2 px-5 py-3 bg-brand-blue hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow-md transition whitespace-nowrap">
+                                <span>Lihat Semua Berita</span>
+                                <i class="ph ph-arrow-right text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="home-news-container" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                        <div class="text-center py-10 text-slate-400 col-span-full">Memuat berita terbaru...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SOROTAN PORTOFOLIO -->
+            <section class="border-b border-slate-200/60 bg-white px-6 py-14 md:py-20">
+                <div class="max-w-7xl mx-auto space-y-6 md:space-y-10">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200/80 pb-6">
+                        <div class="space-y-2 max-w-2xl">
+                            <span class="text-brand-blue font-bold text-xs uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-full border border-blue-100 inline-block">Portofolio & Rekam Jejak</span>
+                            <h2 class="text-3xl font-extrabold text-slate-900">Proyek Pilihan di Kalimantan Timur</h2>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                Lihat beberapa proyek dan layanan yang telah dikerjakan untuk mendukung kebutuhan konektivitas dan teknologi.
+                            </p>
+                        </div>
+                        <button onclick="switchPage('portofolio')" class="inline-flex items-center space-x-2 px-5 py-3 bg-brand-blue hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow-md transition whitespace-nowrap">
+                            <span>Jelajahi Semua Proyek</span>
+                            <i class="ph ph-arrow-right text-sm"></i>
+                        </button>
+                    </div>
+
+                    <div id="home-portfolio-container" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                        <div class="text-center py-10 text-slate-400 col-span-full">Memuat portofolio pilihan...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LAYANAN UNGGULAN DI BERANDA -->
+            <section class="border-b border-slate-200/60 bg-gradient-to-b from-white to-slate-50 px-6 py-14 md:py-20">
+                <div class="max-w-7xl mx-auto space-y-6 md:space-y-10">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200/80 pb-6">
+                        <div class="space-y-2 max-w-2xl">
+                            <span class="text-brand-blue font-bold text-xs uppercase tracking-wider bg-slate-50 px-3 py-1 rounded-full border border-slate-200 inline-block">Layanan Utama</span>
+                            <h2 class="text-3xl font-extrabold text-slate-900">Solusi Teknologi untuk Korporasi</h2>
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                Pilihan layanan profesional yang dirancang khusus untuk memastikan kelancaran operasional dan keamanan data perusahaan Anda.
+                            </p>
+                        </div>
+                        <div>
+                            <button onclick="switchPage('layanan')" class="inline-flex items-center space-x-2 px-5 py-3 bg-brand-blue hover:bg-blue-800 text-white font-bold rounded-xl text-xs shadow-md transition whitespace-nowrap">
+                                <span>Semua Layanan</span>
+                                <i class="ph ph-arrow-right text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="group flex flex-col justify-between space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl">
+                            <div class="space-y-3">
+                                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-lg font-bold text-brand-blue transition group-hover:bg-brand-blue group-hover:text-white"><i class="ph ph-plugs-connected"></i></div>
+                                <h3 class="font-bold text-slate-900 text-base">Internet Dedicated Fiber Optic</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    Jalur koneksi internet khusus berkecepatan tinggi dengan rasio 1:1 untuk mendukung kelancaran bisnis di Samarinda dan IKN.
+                                </p>
+                                <div class="space-y-1 rounded-xl border border-blue-100/60 bg-blue-50/60 p-3 text-[11px] text-slate-600">
+                                    <span class="font-bold text-brand-blue block"><i class="ph ph-check-circle mr-1"></i> Keunggulan:</span>
+                                    <p>Koneksi stabil dengan jaminan SLA 99.9% dan bebas hambatan.</p>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 text-xs text-slate-400 font-medium">
+                                Koneksi Korporat
+                            </div>
+                        </div>
+
+                        <div class="group flex flex-col justify-between space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl">
+                            <div class="space-y-3">
+                                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-lg font-bold text-brand-blue transition group-hover:bg-brand-blue group-hover:text-white"><i class="ph ph-cloud-arrow-up"></i></div>
+                                <h3 class="font-bold text-slate-900 text-base">Cloud & Data Center Solutions</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    Layanan penyimpanan data berbasis awan yang aman, fleksibel, dan dikelola dengan standar enterprise.
+                                </p>
+                                <div class="space-y-1 rounded-xl border border-blue-100/60 bg-blue-50/60 p-3 text-[11px] text-slate-600">
+                                    <span class="font-bold text-brand-blue block"><i class="ph ph-check-circle mr-1"></i> Keunggulan:</span>
+                                    <p>Sangat ideal untuk perbankan dan instansi yang membutuhkan kerahasiaan data tinggi.</p>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 text-xs text-slate-400 font-medium">
+                                Infrastruktur Cloud
+                            </div>
+                        </div>
+
+                        <div class="group flex flex-col justify-between space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl">
+                            <div class="space-y-3">
+                                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-lg font-bold text-brand-blue transition group-hover:bg-brand-blue group-hover:text-white"><i class="ph ph-shield-check"></i></div>
+                                <h3 class="font-bold text-slate-900 text-base">Cyber Security & Protection</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    Sistem perlindungan jaringan terpadu untuk mengamankan aset digital perusahaan dari ancaman siber.
+                                </p>
+                                <div class="space-y-1 rounded-xl border border-blue-100/60 bg-blue-50/60 p-3 text-[11px] text-slate-600">
+                                    <span class="font-bold text-brand-blue block"><i class="ph ph-check-circle mr-1"></i> Keunggulan:</span>
+                                    <p>Mitigasi risiko serangan siber secara proaktif dan pengamanan data sensitif.</p>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 text-xs text-slate-400 font-medium">
+                                Keamanan Jaringan
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LOKASI KANTOR DI BERANDA -->
+            <section class="border-t border-slate-200/60 bg-slate-50 px-6 py-14 md:py-20" aria-labelledby="home-location-heading">
+                <div class="mx-auto max-w-7xl space-y-8">
+                    <div class="max-w-2xl space-y-2">
+                        <span class="inline-block rounded-full border border-blue-100 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-blue">Kunjungi Kami</span>
+                        <h2 id="home-location-heading" class="text-3xl font-extrabold text-slate-900">Lokasi Kantor Lintasarta Samarinda</h2>
+                        <p class="text-sm leading-relaxed text-slate-500">Temukan lokasi kantor cabang Lintasarta di Samarinda melalui peta berikut.</p>
+                    </div>
+                    <div class="grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)]">
+                        <div class="flex flex-col justify-between gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                            <div>
+                                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-2xl text-brand-blue">
+                                    <i class="ph ph-map-pin"></i>
+                                </span>
+                                <h3 class="mt-5 text-lg font-bold text-slate-900">Kantor Cabang Samarinda</h3>
+                                <address class="mt-2 not-italic text-sm leading-6 text-slate-600">
+                                    Jl. Wijaya Kusuma XII, Air Hitam, Kec. Samarinda Ulu, Kota Samarinda, Kalimantan Timur 75243
+                                </address>
+                                <p class="mt-4 text-sm text-slate-600">
+                                    <i class="ph ph-phone mr-1 text-brand-blue"></i>
+                                    <a href="tel:0541743890" class="font-semibold hover:text-brand-blue">(0541) 743-890</a>
+                                </p>
+                            </div>
+                            <a href="https://www.google.com/maps/search/?api=1&amp;query=Jl.+Wijaya+Kusuma+XII%2C+Air+Hitam%2C+Kec.+Samarinda+Ulu%2C+Kota+Samarinda%2C+Kalimantan+Timur+75243" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-blue px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800">
+                                <i class="ph ph-arrow-square-out text-base"></i> Buka di Google Maps
+                            </a>
+                        </div>
+                        <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                            <iframe
+                                title="Peta lokasi kantor Lintasarta Samarinda di Jl. Wijaya Kusuma XII"
+                                src="https://maps.google.com/maps?q=Jl.+Wijaya+Kusuma+XII%2C+Air+Hitam%2C+Kec.+Samarinda+Ulu%2C+Kota+Samarinda%2C+Kalimantan+Timur+75243&amp;output=embed"
+                                class="h-80 w-full md:h-[420px]"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- HALAMAN 2: TENTANG KAMI -->
+        <div id="page-tentang" class="client-page hidden min-h-[80vh] flex flex-col">
+            <section class="relative overflow-hidden bg-gradient-to-br from-brand-navy via-brand-blue to-slate-900 px-6 py-20 text-white md:py-24">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                <div class="max-w-7xl mx-auto relative z-10 text-center space-y-4">
+                    <span class="px-4 py-1.5 bg-sky-500/20 border border-sky-400/30 text-sky-300 rounded-full text-xs font-bold tracking-wide uppercase inline-flex items-center shadow-sm">
+                        Profil Perusahaan
+                    </span>
+                    <h1 class="text-3xl font-extrabold tracking-tight md:text-5xl">Tentang Lintasarta Samarinda</h1>
+                    <p class="text-slate-300 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+                        Penyedia layanan komunikasi data dan solusi IT terdepan yang berkomitmen mendukung kemajuan ekonomi digital di Kalimantan Timur.
+                    </p>
+                </div>
+            </section>
+
+            <section class="flex-grow bg-gradient-to-b from-slate-50 to-white px-6 py-14 md:py-20">
+                <div class="max-w-7xl mx-auto space-y-16">
+                    <div class="grid lg:grid-cols-12 gap-10 items-start">
+                        <div class="lg:col-span-7 space-y-8">
+                            <div class="space-y-3 bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm relative overflow-hidden">
+                                <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-brand-blue"></div>
+                                <span class="inline-block px-3 py-1 bg-blue-50 text-brand-blue rounded-full text-xs font-bold uppercase tracking-wider">
+                                    Profil Singkat
+                                </span>
+                                <h2 class="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
+                                    Mendukung Kemajuan Teknologi di Kaltim & IKN
+                                </h2>
+                                <p class="text-xs lg:text-sm text-slate-600 leading-relaxed">
+                                    PT Aplikanusa Lintasarta Cabang Samarinda hadir untuk memenuhi kebutuhan infrastruktur telekomunikasi modern bagi perusahaan swasta, lembaga keuangan, dan instansi pemerintahan. Kami menyediakan konektivitas handal yang menghubungkan berbagai wilayah strategis di Kalimantan Timur.
+                                </p>
+                            </div>
+
+                            <div class="space-y-4 pt-2">
+                                <div class="flex items-start space-x-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center text-lg font-bold shrink-0">
+                                        <i class="ph ph-wifi-high"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-sm">Jaringan Fiber Optik Luas</h4>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Infrastruktur jaringan handal yang menjangkau pusat bisnis di Samarinda hingga kawasan IKN.</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center text-lg font-bold shrink-0">
+                                        <i class="ph ph-headset"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-sm">Dukungan Teknis Profesional</h4>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Tim ahli lokal yang siaga memastikan kestabilan jaringan operasional klien secara berkesinambungan.</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-brand-blue flex items-center justify-center text-lg font-bold shrink-0">
+                                        <i class="ph ph-bank"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-sm">Kepercayaan Industri Perbankan</h4>
+                                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Standar keamanan berstandar tinggi yang memenuhi regulasi sektor keuangan dan pemerintahan.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 lg:sticky lg:top-28">
+                            <div class="group rounded-3xl border border-slate-200/80 bg-white p-3 shadow-lg">
+                                <div class="rounded-2xl overflow-hidden h-72 lg:h-80 shadow-inner relative">
+                                    <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" alt="Tim Operasional Lintasarta Samarinda">
+                                </div>
+                                <div class="p-4 text-center">
+                                    <p class="text-xs font-bold text-slate-800">Kantor Layanan Operasional Kalimantan Timur</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Komitmen memberikan layanan prima bagi seluruh mitra kerja.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <section class="bg-white rounded-3xl border border-slate-200/80 p-8 shadow-sm">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-100">
+                            <div class="space-y-1 pt-4 md:pt-0">
+                                <h3 class="text-3xl lg:text-4xl font-extrabold text-blue-600">25+</h3>
+                                <p class="text-xs lg:text-sm font-bold text-slate-600 uppercase tracking-wider">Tahun Pengalaman</p>
+                            </div>
+                            <div class="space-y-1 pt-4 md:pt-0">
+                                <h3 class="text-3xl lg:text-4xl font-extrabold text-blue-600">500+</h3>
+                                <p class="text-xs lg:text-sm font-bold text-slate-600 uppercase tracking-wider">Mitra Korporat</p>
+                            </div>
+                            <div class="space-y-1 pt-4 md:pt-0">
+                                <h3 class="text-3xl lg:text-4xl font-extrabold text-blue-600">50+</h3>
+                                <p class="text-xs lg:text-sm font-bold text-slate-600 uppercase tracking-wider">Tenaga Ahli</p>
+                            </div>
+                            <div class="space-y-1 pt-4 md:pt-0">
+                                <h3 class="text-3xl lg:text-4xl font-extrabold text-blue-600">99.9%</h3>
+                                <p class="text-xs lg:text-sm font-bold text-slate-600 uppercase tracking-wider">Uptime Jaringan</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="grid md:grid-cols-2 gap-8 pt-4">
+                        <div class="bg-slate-900 text-white rounded-3xl p-8 lg:p-10 shadow-lg flex flex-col justify-between space-y-6 relative overflow-hidden border border-slate-800">
+                            <div class="space-y-4 z-10">
+                                <span class="inline-block px-3.5 py-1 bg-blue-500/20 border border-blue-400/30 text-blue-300 rounded-full text-xs font-semibold tracking-wide uppercase">
+                                    Visi Perusahaan
+                                </span>
+                                <blockquote class="text-xl lg:text-2xl font-bold leading-snug text-slate-100">
+                                    "Menjadi penyedia solusi TIK dan jaringan telekomunikasi terpercaya yang mendorong pertumbuhan bisnis di Kalimantan Timur."
+                                </blockquote>
+                            </div>
+                            <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-blue-600/20 rounded-full blur-2xl pointer-events-none"></div>
+                        </div>
+
+                        <div class="bg-slate-100/90 border border-slate-200/90 rounded-3xl p-8 lg:p-10 shadow-md flex flex-col justify-between space-y-6">
+                            <div class="space-y-4">
+                                <span class="inline-block px-3.5 py-1 bg-blue-100/80 text-brand-blue rounded-full text-xs font-bold tracking-wide uppercase border border-blue-200/50">
+                                    Misi Perusahaan
+                                </span>
+                                <div class="space-y-3">
+                                    <div class="flex items-start space-x-3 text-xs lg:text-sm text-slate-700 font-medium">
+                                        <span class="w-6 h-6 rounded-full bg-brand-blue text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">1</span>
+                                        <p class="leading-relaxed pt-0.5">Menyediakan infrastruktur konektivitas data dan internet korporat yang handal serta aman.</p>
+                                    </div>
+                                    <div class="flex items-start space-x-3 text-xs lg:text-sm text-slate-700 font-medium">
+                                        <span class="w-6 h-6 rounded-full bg-brand-blue text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">2</span>
+                                        <p class="leading-relaxed pt-0.5">Menghadirkan inovasi layanan cloud dan keamanan siber berstandar tinggi.</p>
+                                    </div>
+                                    <div class="flex items-start space-x-3 text-xs lg:text-sm text-slate-700 font-medium">
+                                        <span class="w-6 h-6 rounded-full bg-brand-blue text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">3</span>
+                                        <p class="leading-relaxed pt-0.5">Memberikan pelayanan profesional dan responsif bagi kepuasan seluruh pelanggan.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-brand-navy to-brand-blue text-white rounded-3xl p-10 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div class="space-y-2 text-center md:text-left">
+                            <h3 class="text-xl md:text-2xl font-extrabold">Butuh konsultasi untuk kebutuhan korporasi Anda?</h3>
+                            <p class="text-xs md:text-sm text-slate-300 max-w-xl">Tim Lintasarta Samarinda siap membantu merancang solusi jaringan yang tepat untuk perusahaan Anda.</p>
+                        </div>
+                        <div class="flex items-center space-x-2.5 px-6 py-3.5 bg-white/10 border border-white/20 rounded-2xl text-xs font-semibold text-white tracking-wide shadow-inner">
+                            <i class="ph ph-phone-call text-base text-sky-400"></i>
+                            <span>Hubungi (0541) 743-890</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- HALAMAN 3: LAYANAN KAMI -->
+        <div id="page-layanan" class="client-page hidden min-h-[80vh] flex flex-col">
+            <section class="relative overflow-hidden bg-gradient-to-br from-brand-navy via-brand-blue to-slate-900 px-6 py-20 text-white md:py-24">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                <div class="max-w-7xl mx-auto relative z-10 text-center space-y-4">
+                    <span class="px-4 py-1.5 bg-sky-500/20 border border-sky-400/30 text-sky-300 rounded-full text-xs font-bold tracking-wide uppercase inline-flex items-center shadow-sm">
+                        Portofolio Layanan
+                    </span>
+                    <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight">Solusi TIK untuk Korporasi</h1>
+                    <p class="text-slate-300 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+                        Menghadirkan layanan jaringan berkecepatan tinggi, penyimpanan data cloud, dan sistem pengamanan siber profesional di Kaltim dan IKN.
+                    </p>
+                </div>
+            </section>
+
+            <section class="flex-grow bg-gradient-to-b from-slate-50 to-white px-6 py-14 md:py-20">
+                <div class="max-w-7xl mx-auto space-y-12">
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="group flex flex-col justify-between space-y-6 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl">
+                            <div class="space-y-4">
+                                <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl font-bold text-brand-blue shadow-inner transition group-hover:bg-brand-blue group-hover:text-white">
+                                    <i class="ph ph-plugs-connected"></i>
+                                </div>
+                                <h3 class="font-extrabold text-slate-900 text-xl">Internet Dedicated Fiber Optic</h3>
+                                <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                    Jaringan komunikasi data berbasis serat optik khusus korporasi dengan jangkauan luas di wilayah Samarinda, Balikpapan, dan kawasan IKN.
+                                </p>
+                                <div class="p-4 bg-blue-50/60 rounded-2xl border border-blue-100 text-xs text-slate-700 space-y-2">
+                                    <span class="font-bold text-brand-blue block flex items-center"><i class="ph ph-check-circle mr-1 text-sm"></i> Keunggulan:</span>
+                                    <ul class="space-y-1 text-slate-600 pl-4 list-disc">
+                                        <li>Koneksi stabil dan handal (SLA 99.9%)</li>
+                                        <li>Bandwidth simetris upload dan download</li>
+                                        <li>Dukungan teknis operasional 24/7</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
+                                <span><i class="ph ph-shield-check text-brand-blue mr-1"></i> Standar Korporat</span>
+                            </div>
+                        </div>
+
+                        <div class="group flex flex-col justify-between space-y-6 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl">
+                            <div class="space-y-4">
+                                <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl font-bold text-brand-blue shadow-inner transition group-hover:bg-brand-blue group-hover:text-white">
+                                    <i class="ph ph-cloud-arrow-up"></i>
+                                </div>
+                                <h3 class="font-extrabold text-slate-900 text-xl">Cloud & Data Center</h3>
+                                <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                    Solusi penyimpanan dan pengelolaan data berbasis cloud dengan sistem enkripsi tingkat tinggi untuk perbankan dan lembaga pemerintahan.
+                                </p>
+                                <div class="p-4 bg-blue-50/60 rounded-2xl border border-blue-100 text-xs text-slate-700 space-y-2">
+                                    <span class="font-bold text-brand-blue block flex items-center"><i class="ph ph-check-circle mr-1 text-sm"></i> Keunggulan:</span>
+                                    <ul class="space-y-1 text-slate-600 pl-4 list-disc">
+                                        <li>Kerahasiaan dan integritas data terjamin</li>
+                                        <li>Perlindungan ganda dari risiko kehilangan data</li>
+                                        <li>Skalabilitas kapasitas sesuai kebutuhan</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
+                                <span><i class="ph ph-shield-check text-brand-blue mr-1"></i> Standar Korporat</span>
+                            </div>
+                        </div>
+
+                        <div class="group flex flex-col justify-between space-y-6 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl">
+                            <div class="space-y-4">
+                                <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl font-bold text-brand-blue shadow-inner transition group-hover:bg-brand-blue group-hover:text-white">
+                                    <i class="ph ph-shield-check"></i>
+                                </div>
+                                <h3 class="font-extrabold text-slate-900 text-xl">Managed Security Services</h3>
+                                <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                    Layanan pengamanan jaringan dan pencegahan ancaman siber secara proaktif untuk melindungi aset digital instansi Anda.
+                                </p>
+                                <div class="p-4 bg-blue-50/60 rounded-2xl border border-blue-100 text-xs text-slate-700 space-y-2">
+                                    <span class="font-bold text-brand-blue block flex items-center"><i class="ph ph-check-circle mr-1 text-sm"></i> Keunggulan:</span>
+                                    <ul class="space-y-1 text-slate-600 pl-4 list-disc">
+                                        <li>Monitoring keamanan sistem secara real-time</li>
+                                        <li>Respons cepat terhadap gangguan keamanan</li>
+                                        <li>Perlindungan data rahasia perusahaan</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
+                                <span><i class="ph ph-shield-check text-brand-blue mr-1"></i> Standar Korporat</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-brand-navy to-brand-blue text-white rounded-3xl p-10 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div class="space-y-2 text-center md:text-left">
+                            <h3 class="text-xl md:text-2xl font-extrabold">Butuh solusi khusus untuk infrastruktur IT Anda?</h3>
+                            <p class="text-xs md:text-sm text-slate-300 max-w-xl">Tim profesional kami siap mendampingi perencanaan dan implementasi jaringan perusahaan Anda.</p>
+                        </div>
+                        <div class="flex items-center space-x-2.5 px-6 py-3.5 bg-white/10 border border-white/20 rounded-2xl text-xs font-semibold text-white tracking-wide shadow-inner">
+                            <i class="ph ph-phone-call text-base text-sky-400"></i>
+                            <span>Hubungi (0541) 743-890</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- HALAMAN 4: PORTOFOLIO -->
+        <div id="page-portofolio" class="client-page hidden min-h-[80vh] flex flex-col">
+            <section class="relative overflow-hidden bg-gradient-to-br from-brand-navy via-brand-blue to-slate-900 px-6 py-16 text-white md:py-20">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                <div class="max-w-7xl mx-auto relative z-10 text-center space-y-4">
+                    <span class="px-4 py-1.5 bg-sky-500/20 border border-sky-400/30 text-sky-300 rounded-full text-xs font-bold tracking-wide uppercase inline-flex items-center shadow-sm">
+                        <i class="ph ph-briefcase mr-2 text-sm"></i> Proyek Strategis
+                    </span>
+                    <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight">Portofolio & Rekam Jejak Proyek</h1>
+                    <p class="text-slate-300 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+                        Jelajahi dokumentasi proyek infrastruktur dan solusi digital Lintasarta di Samarinda dan Kalimantan Timur.
+                    </p>
+                </div>
+            </section>
+
+            <section class="flex-grow bg-gradient-to-b from-slate-50 to-white px-6 py-10 md:py-14">
+                <div class="max-w-7xl mx-auto space-y-8">
+                    <div class="flex flex-col gap-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm md:flex-row md:items-end md:justify-between md:p-6">
+                        <div class="max-w-xl space-y-2">
+                            <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-blue">Rekam jejak</span>
+                            <h2 class="text-xl font-extrabold text-slate-900 md:text-2xl">Proyek yang mendukung konektivitas</h2>
+                            <p class="text-xs leading-relaxed text-slate-600 md:text-sm">Gunakan pencarian atau kategori untuk menemukan dokumentasi proyek yang relevan.</p>
+                        </div>
+                        <label class="w-full md:max-w-sm">
+                            <span class="mb-1.5 block text-xs font-semibold text-slate-700">Cari proyek</span>
+                            <span class="flex items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3 focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-blue-100">
+                                <i class="ph ph-magnifying-glass text-slate-400"></i>
+                                <input id="portfolio-search" type="search" placeholder="Nama, kategori, atau lokasi..." class="w-full border-0 bg-transparent py-3 text-xs text-slate-800 outline-none focus:ring-0" autocomplete="off">
+                            </span>
+                        </label>
+                    </div>
+
+                    <div id="portfolio-category-filters" class="flex flex-wrap gap-2" aria-label="Filter kategori portofolio"></div>
+                    <div class="flex items-center justify-between gap-3">
+                        <p id="portfolio-results-count" class="text-xs font-medium text-slate-500" role="status" aria-live="polite">Memuat proyek...</p>
+                    </div>
+                    <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" id="portfolio-grid">
+                        <div class="col-span-full rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-400">Memuat data portofolio...</div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-brand-navy to-brand-blue text-white rounded-3xl p-10 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div class="space-y-2 text-center md:text-left">
+                            <h3 class="text-xl md:text-2xl font-extrabold">Butuh konsultasi untuk kebutuhan korporasi Anda?</h3>
+                            <p class="text-xs md:text-sm text-slate-300 max-w-xl">Tim Lintasarta Samarinda siap membantu merancang solusi jaringan yang tepat untuk perusahaan Anda.</p>
+                        </div>
+                        <a href="tel:0541743890" class="flex items-center space-x-2.5 px-6 py-3.5 bg-white/10 border border-white/20 rounded-2xl text-xs font-semibold text-white tracking-wide shadow-inner">
+                            <i class="ph ph-phone-call text-base text-sky-400"></i>
+                            <span>Hubungi (0541) 743-890</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- HALAMAN 5: BERITA -->
+        <div id="page-berita" class="client-page hidden min-h-[80vh] flex flex-col">
+            <section class="relative overflow-hidden bg-gradient-to-br from-brand-navy via-brand-blue to-slate-900 px-6 py-20 text-white md:py-24">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                <div class="max-w-7xl mx-auto relative z-10 text-center space-y-4">
+                    <span class="px-4 py-1.5 bg-sky-500/20 border border-sky-400/30 text-sky-300 rounded-full text-xs font-bold tracking-wide uppercase inline-flex items-center shadow-sm">
+                        Publikasi & Kegiatan
+                    </span>
+                    <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight">Berita & Informasi Terbaru</h1>
+                    <p class="text-slate-300 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+                        Perkembangan terkini seputar layanan infrastruktur, kegiatan operasional, dan siaran pers perusahaan.
+                    </p>
+                </div>
+            </section>
+
+            <section class="flex-grow bg-gradient-to-b from-slate-50 to-white px-6 py-14 md:py-20">
+                <div class="max-w-7xl mx-auto space-y-8">
+                    <div id="public-news-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- VIEW 2: DASHBOARD ADMIN / CMS -->
+    <main id="view-admin" class="flex-grow hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 w-full space-y-8">
+        <div class="grid lg:grid-cols-4 gap-8">
+            <!-- Sidebar Kiri Admin -->
+            <div class="lg:col-span-1 min-w-0 space-y-6">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Panel Pengelola</span>
+                    <h3 class="font-bold text-slate-900 text-base">Lintasarta Samarinda</h3>
+                    <div class="space-y-1.5 pt-2 border-t border-slate-100">
+                        <button id="tab-btn-konten" onclick="switchAdminTab('konten')" class="w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition bg-blue-50 text-brand-blue shadow-sm flex items-center">
+                            <i class="ph ph-newspaper text-base mr-2.5"></i> Berita & Kegiatan
+                        </button>
+                        <button id="tab-btn-portfolio" onclick="switchAdminTab('portfolio')" class="w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition text-slate-600 hover:bg-slate-50 flex items-center">
+                            <i class="ph ph-briefcase text-base mr-2.5"></i> Portofolio Proyek
+                        </button>
+                        <button id="tab-btn-users" onclick="switchAdminTab('users')" class="w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition text-slate-600 hover:bg-slate-50 flex items-center">
+                            <i class="ph ph-users text-base mr-2.5"></i> Kelola Akun Staf
+                        </button>
+                        <button id="tab-btn-patroli" onclick="switchAdminTab('patroli')" class="w-full text-left px-4 py-3 rounded-2xl text-xs font-bold transition text-slate-600 hover:bg-slate-50 flex items-center">
+                            <i class="ph ph-map-trifold text-base mr-2.5"></i> <span id="tab-btn-patroli-label">Monitoring Patroli</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-brand-navy to-brand-blue text-white p-6 rounded-3xl shadow-md space-y-4 relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 opacity-10 text-7xl">
+                        <i class="ph ph-shield-check"></i>
+                    </div>
+                    <div class="space-y-1 relative z-10">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Status Sistem</span>
+                        <h4 class="font-extrabold text-sm">Aman & Terhubung</h4>
+                    </div>
+                    <div class="space-y-2 pt-2 border-t border-white/10 text-xs text-slate-200 relative z-10">
+                        <div class="flex justify-between items-center">
+                            <span>Database:</span>
+                            <span class="font-bold text-emerald-400 flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5"></span> Aktif</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Peran Anda:</span>
+                            <span id="sidebar-user-role" class="font-bold text-sky-300">-</span>
+                        </div>
+                        <p id="sidebar-role-description" class="pt-1 text-[11px] leading-relaxed text-slate-300"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Konten Utama Kanan Admin -->
+            <div class="lg:col-span-3 min-w-0 space-y-6">
+                <!-- 1. Kelola Berita -->
+                <div id="admin-sec-konten" class="space-y-6">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div>
+                            <h3 id="news-admin-heading" class="font-bold text-slate-900 text-base flex items-center">
+                                <i class="ph ph-newspaper mr-2 text-brand-blue"></i> Manajemen Berita & Kegiatan
+                            </h3>
+                            <p id="news-admin-description" class="text-xs text-slate-500">Tambah, ubah, atau hapus publikasi berita pada halaman portal</p>
+                        </div>
+                        <button id="news-add-button" onclick="openNewsModal()" class="px-4 py-2.5 bg-brand-blue hover:bg-blue-800 text-white font-bold rounded-2xl text-xs shadow-md transition flex items-center">
+                            <i class="ph ph-plus-circle text-base mr-1.5"></i> Tambah Berita Baru
+                        </button>
+                    </div>
+                    <div id="grid-news-body" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+
+                <!-- 2. Kelola Portofolio -->
+                <div id="admin-sec-portfolio" class="space-y-6 hidden">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div>
+                            <h3 id="portfolio-admin-heading" class="font-bold text-slate-900 text-base flex items-center">
+                                <i class="ph ph-briefcase mr-2 text-brand-blue"></i> Manajemen Portofolio Proyek
+                            </h3>
+                            <p id="portfolio-admin-description" class="text-xs text-slate-500">Tambah, ubah, atau hapus daftar proyek strategis perusahaan</p>
+                        </div>
+                        <button id="portfolio-add-button" onclick="openPortfolioModal()" class="px-4 py-2.5 bg-brand-blue hover:bg-blue-800 text-white font-bold rounded-2xl text-xs shadow-md transition flex items-center">
+                            <i class="ph ph-plus-circle text-base mr-1.5"></i> Tambah Proyek Baru
+                        </button>
+                    </div>
+                    <div id="grid-portfolio-admin" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+
+                <!-- 3. Kelola Akun Staf -->
+                <div id="admin-sec-users" class="space-y-6 hidden">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base flex items-center">
+                                <i class="ph ph-users mr-2 text-brand-blue"></i> Manajemen Akun Staf & Persetujuan
+                            </h3>
+                            <p class="text-xs text-slate-500">Daftar staf dan pengelolaan status akses akun sistem</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                        <table class="w-full min-w-[1100px] text-left text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-100 text-slate-500 font-bold">
+                                <tr>
+                                    <th class="sticky left-0 z-20 w-16 bg-slate-50 p-4 text-center">No.</th>
+                                    <th class="p-4">Nama Lengkap</th>
+                                    <th class="p-4">Email / ID</th>
+                                    <th class="p-4">Peran</th>
+                                    <th class="p-4">Teknisi Tertaut</th>
+                                    <th class="min-w-[180px] whitespace-nowrap p-4">Status Akun</th>
+                                    <th class="min-w-[180px] whitespace-nowrap p-4">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-admins-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. Monitoring Patroli -->
+                <section id="admin-sec-patroli" class="space-y-6 hidden" aria-labelledby="patrol-heading">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 id="patrol-heading" class="font-bold text-slate-900 text-base flex items-center">
+                                <i id="patrol-heading-icon" class="ph ph-map-trifold mr-2 text-brand-blue"></i> <span id="patrol-heading-label">Monitoring Patroli Lapangan</span>
+                            </h3>
+                            <p id="patrol-heading-description" class="text-xs text-slate-500 mt-1">Data patroli sumber bersifat baca-saja.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="patrol-view-back" type="button" onclick="showPatrolViewPicker()" class="hidden px-4 py-2.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-2xl text-xs transition">
+                                <i class="ph ph-arrow-left text-base mr-1.5"></i> Pilih Bagian
+                            </button>
+                            <button id="patrol-data-refresh" type="button" onclick="refreshPatrolSection()" class="hidden px-4 py-2.5 bg-brand-blue hover:bg-blue-800 text-white font-bold rounded-2xl text-xs shadow-md transition items-center">
+                                <i class="ph ph-arrow-clockwise text-base mr-1.5"></i> Muat Ulang
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="patrol-view-picker" class="hidden gap-5 md:grid-cols-2" aria-label="Pilih tampilan patroli">
+                        <button type="button" onclick="selectPatrolView('monitoring')" class="group rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg">
+                            <span class="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-brand-blue transition group-hover:bg-brand-blue group-hover:text-white">
+                                <i class="ph ph-map-trifold text-2xl"></i>
+                            </span>
+                            <span class="block text-base font-extrabold text-slate-900">Monitoring Lapangan</span>
+                            <span class="mt-2 block text-sm leading-relaxed text-slate-500">Lihat ringkasan laporan, lokasi pada peta, dan detail pekerjaan teknisi.</span>
+                            <span class="mt-5 inline-flex items-center gap-2 text-xs font-bold text-brand-blue">Buka Monitoring <i class="ph ph-arrow-right"></i></span>
+                        </button>
+                        <button type="button" onclick="selectPatrolView('archive')" class="group rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg">
+                            <span class="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-rose-50 text-rose-600 transition group-hover:bg-rose-600 group-hover:text-white">
+                                <i class="ph ph-file-pdf text-2xl"></i>
+                            </span>
+                            <span class="block text-base font-extrabold text-slate-900">Arsip Laporan PDF</span>
+                            <span class="mt-2 block text-sm leading-relaxed text-slate-500">Cari dan buka laporan patroli mingguan yang telah diunggah.</span>
+                            <span class="mt-5 inline-flex items-center gap-2 text-xs font-bold text-brand-blue">Buka Arsip <i class="ph ph-arrow-right"></i></span>
+                        </button>
+                    </div>
+
+                    <section id="patrol-pdf-archive" class="hidden space-y-5" aria-labelledby="patrol-pdf-heading">
+                        <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                            <div class="flex items-start gap-3">
+                                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-brand-blue">
+                                    <i class="ph ph-file-pdf text-2xl"></i>
+                                </span>
+                                <div>
+                                    <h4 id="patrol-pdf-heading" class="font-bold text-slate-900">Laporan Patroli Mingguan</h4>
+                                    <p class="mt-1 text-xs leading-5 text-slate-500">PDF dikelompokkan berdasarkan minggu saat diunggah. Minggu terbaru muncul lebih dahulu; file dalam minggu yang sama diurutkan dari unggahan lama ke baru.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <form id="patrol-pdf-upload-form" class="hidden gap-4 rounded-3xl border border-blue-100 bg-blue-50/60 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-6" onsubmit="uploadPatrolPdf(event)" aria-labelledby="patrol-pdf-upload-heading">
+                            <div class="sm:col-span-2">
+                                <h5 id="patrol-pdf-upload-heading" class="text-sm font-bold text-slate-900">Unggah laporan mingguan</h5>
+                                <p class="mt-1 text-xs text-slate-500">Pilih file PDF maksimal 20 MB. Waktu unggah akan menjadi tanggal arsip.</p>
+                            </div>
+                            <label class="text-xs font-semibold text-slate-700">
+                                File laporan PDF
+                                <input id="patrol-pdf-file" name="pdf" type="file" accept="application/pdf,.pdf" required class="mt-1 block w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs font-normal">
+                            </label>
+                            <button id="patrol-pdf-upload-button" type="submit" class="rounded-xl bg-brand-blue px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800">
+                                <i class="ph ph-upload-simple mr-1"></i> Unggah PDF
+                            </button>
+                            <p id="patrol-pdf-upload-status" class="text-xs text-slate-600 sm:col-span-2" role="status" aria-live="polite"></p>
+                        </form>
+                        <div class="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                            <div>
+                                <h5 class="text-sm font-bold text-slate-900">Arsip berdasarkan minggu unggah</h5>
+                                <p class="mt-1 text-xs text-slate-500">Buka pratinjau hanya untuk PDF yang ingin dilihat.</p>
+                            </div>
+                            <div class="grid gap-3 md:grid-cols-2">
+                                <label for="patrol-pdf-search" class="text-xs font-semibold text-slate-700">
+                                    Cari nama file
+                                    <input id="patrol-pdf-search" type="search" placeholder="Ketik nama file PDF..." class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-3 text-xs font-normal text-slate-800" autocomplete="off">
+                                </label>
+                                <label for="patrol-pdf-week-select" class="text-xs font-semibold text-slate-700">
+                                    Pilih minggu unggah
+                                    <select id="patrol-pdf-week-select" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-3 text-xs font-semibold text-slate-800">
+                                        <option value="all">Semua minggu</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <p id="patrol-pdf-list-status" class="text-xs text-slate-500" role="status" aria-live="polite">Memuat arsip PDF...</p>
+                            <div id="patrol-pdf-week-list" class="space-y-4">
+                                <p class="py-6 text-center text-xs text-slate-500">Memuat arsip PDF...</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div id="patrol-message" class="hidden rounded-2xl border p-4 text-sm" role="status" aria-live="polite"></div>
+                    <div id="patrol-dashboard-content" class="hidden space-y-6">
+                        <div class="space-y-3">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm">Ringkasan status laporan</h4>
+                                <p class="mt-1 text-xs text-slate-500">Pilih kartu untuk menyaring daftar laporan dan titik pada peta. Warna status juga digunakan pada setiap laporan.</p>
+                            </div>
+                            <div id="patrol-status-summary" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                                <button type="button" data-patrol-status-filter="" aria-pressed="true" class="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+                                    <span class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-slate-700">Semua laporan</span>
+                                        <i class="ph ph-list-checks text-lg text-brand-blue"></i>
+                                    </span>
+                                    <span id="patrol-total" class="mt-2 block text-2xl font-extrabold text-slate-900">0</span>
+                                    <span class="mt-1 block text-[11px] leading-relaxed text-slate-500">Semua status sesuai filter lainnya</span>
+                                </button>
+                                <button type="button" data-patrol-status-filter="Menunggu Verifikasi" aria-pressed="false" class="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-amber-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+                                    <span class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-amber-700">Menunggu verifikasi</span>
+                                        <i class="ph ph-hourglass-medium text-lg text-amber-600"></i>
+                                    </span>
+                                    <span id="patrol-pending" class="mt-2 block text-2xl font-extrabold text-amber-700">0</span>
+                                    <span class="mt-1 block text-[11px] leading-relaxed text-slate-500">Menunggu pemeriksaan Admin</span>
+                                </button>
+                                <button type="button" data-patrol-status-filter="Perlu Revisi" aria-pressed="false" class="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-rose-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                                    <span class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-rose-700">Perlu revisi</span>
+                                        <i class="ph ph-arrow-counter-clockwise text-lg text-rose-600"></i>
+                                    </span>
+                                    <span id="patrol-revision" class="mt-2 block text-2xl font-extrabold text-rose-700">0</span>
+                                    <span class="mt-1 block text-[11px] leading-relaxed text-slate-500">Perlu ditindaklanjuti teknisi</span>
+                                </button>
+                                <button type="button" data-patrol-status-filter="Disetujui" aria-pressed="false" class="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                                    <span class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-emerald-700">Disetujui</span>
+                                        <i class="ph ph-check-circle text-lg text-emerald-600"></i>
+                                    </span>
+                                    <span id="patrol-approved" class="mt-2 block text-2xl font-extrabold text-emerald-700">0</span>
+                                    <span class="mt-1 block text-[11px] leading-relaxed text-slate-500">Laporan telah disetujui</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm">Filter laporan</h4>
+                                <p class="text-xs text-slate-500 mt-1">Cari berdasarkan nama lokasi atau jalan, nama teknisi, kondisi, ancaman, catatan, atau status. Filter hanya mengubah daftar dan peta.</p>
+                            </div>
+                            <div class="grid sm:grid-cols-2 xl:grid-cols-5 gap-3">
+                                <label class="text-xs font-semibold text-slate-600">
+                                    Cari lokasi atau laporan
+                                    <input id="patrol-search" type="search" placeholder="Contoh: Sempaja, Julian, longsor..." title="Cari nama lokasi atau jalan, teknisi, kondisi, ancaman, catatan, atau status" class="mt-1 w-full p-2.5 rounded-xl border border-slate-300 font-normal">
+                                </label>
+                                <label class="text-xs font-semibold text-slate-600">
+                                    Teknisi
+                                    <select id="patrol-technician" class="mt-1 w-full p-2.5 rounded-xl border border-slate-300 bg-white font-normal">
+                                        <option value="">Semua teknisi</option>
+                                    </select>
+                                </label>
+                                <label class="text-xs font-semibold text-slate-600">
+                                    Status
+                                    <select id="patrol-status" class="mt-1 w-full p-2.5 rounded-xl border border-slate-300 bg-white font-normal">
+                                        <option value="">Semua status</option>
+                                    </select>
+                                </label>
+                                <label class="text-xs font-semibold text-slate-600">
+                                    Dari tanggal
+                                    <input id="patrol-date-from" type="date" class="mt-1 w-full p-2.5 rounded-xl border border-slate-300 font-normal">
+                                </label>
+                                <label class="text-xs font-semibold text-slate-600">
+                                    Sampai tanggal
+                                    <input id="patrol-date-to" type="date" class="mt-1 w-full p-2.5 rounded-xl border border-slate-300 font-normal">
+                                </label>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <p id="patrol-result-count" class="text-xs text-slate-500" aria-live="polite">Belum ada laporan dimuat.</p>
+                                <div class="flex flex-wrap items-center gap-4">
+                                    <button id="patrol-print-button" type="button" class="rounded-xl bg-brand-blue px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2">
+                                        <i class="ph ph-printer mr-1"></i> Cetak laporan
+                                    </button>
+                                    <button type="button" onclick="resetPatrolFilters()" class="text-xs font-bold text-brand-blue hover:underline">Bersihkan filter</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid xl:grid-cols-5 gap-6 items-start">
+                            <section class="xl:col-span-3 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-900 text-sm">Peta lokasi laporan</h4>
+                                    <span id="patrol-map-count" class="text-[11px] text-slate-500"></span>
+                                </div>
+                                <div id="patrol-map" class="relative z-0 isolate h-[360px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100" role="region" aria-label="Peta lokasi laporan patroli"></div>
+                                <p class="text-[11px] text-slate-500">Laporan tanpa koordinat valid tetap tersedia di daftar, tetapi tidak ditampilkan pada peta.</p>
+                            </section>
+                            <section class="xl:col-span-2 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-bold text-slate-900 text-sm">Daftar laporan</h4>
+                                    <span class="text-[11px] text-slate-500">Terbaru</span>
+                                </div>
+                                <div id="patrol-report-list" class="space-y-3 max-h-[560px] overflow-y-auto pr-1">
+                                    <p class="text-xs text-slate-400 py-8 text-center">Pilih Monitoring Patroli untuk memuat laporan.</p>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL LOGIN ADMIN (TANPA LUPA KATA SANDI) -->
+    <div id="modal-login" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-8 shadow-2xl relative space-y-6 border border-slate-200">
+            <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 bg-slate-100 p-2 rounded-full transition"><i class="ph ph-x text-sm"></i></button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-blue-50 text-brand-blue rounded-2xl flex items-center justify-center mx-auto mb-3 font-bold text-lg"><i class="ph ph-lock-key"></i></div>
+                <h3 class="text-lg font-bold text-slate-900">Login Staf</h3>
+                <p class="text-[11px] text-slate-500">PT Aplikanusa Lintasarta Samarinda</p>
+            </div>
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Email / ID Staf</label>
+                    <input type="email" id="login-email" required placeholder="email@lintasarta.co.id" class="w-full p-3 rounded-xl border border-slate-300 font-medium">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Kata Sandi</label>
+                    <div class="relative">
+                        <input type="password" id="login-pass" required placeholder="••••••••" class="w-full p-3 rounded-xl border border-slate-300 font-medium pr-10">
+                        <button type="button" onclick="togglePasswordVisibility('login-pass', 'eye-icon-login')" class="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600">
+                            <i id="eye-icon-login" class="ph ph-eye text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Pilih Peran</label>
+                    <select id="login-role" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-semibold">
+                        <option value="Admin">Admin</option>
+                        <option value="Pimpinan">Pimpinan</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-brand-blue text-white font-bold rounded-xl shadow-md hover:bg-blue-800 transition">Masuk Dashboard</button>
+                
+                <div class="pt-2 text-[11px] font-semibold">
+                    <button type="button" onclick="openRegisterModal()" class="text-brand-blue hover:underline">Daftar Akun Baru</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL REGISTRASI AKUN STAF -->
+    <div id="modal-register" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-8 shadow-2xl relative space-y-6 border border-slate-200">
+            <button onclick="closeRegisterModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 bg-slate-100 p-2 rounded-full transition"><i class="ph ph-x text-sm"></i></button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-blue-50 text-brand-blue rounded-2xl flex items-center justify-center mx-auto mb-3 font-bold text-lg"><i class="ph ph-user-plus"></i></div>
+                <h3 class="text-lg font-bold text-slate-900">Registrasi Akun Staf</h3>
+                <p class="text-[11px] text-slate-500">PT Aplikanusa Lintasarta Samarinda</p>
+            </div>
+            <form onsubmit="handleRegisterSubmit(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nama Lengkap</label>
+                    <input type="text" id="reg-name" required placeholder="Nama Lengkap" class="w-full p-3 rounded-xl border border-slate-300 font-medium">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Email / ID Staf</label>
+                    <input type="email" id="reg-email" required placeholder="email@lintasarta.co.id" class="w-full p-3 rounded-xl border border-slate-300 font-medium">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Kata Sandi</label>
+                    <input type="password" id="reg-pass" required placeholder="••••••••" class="w-full p-3 rounded-xl border border-slate-300 font-medium">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Pilih Peran</label>
+                    <select id="reg-role" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-semibold">
+                        <option value="Admin">Admin</option>
+                        <option value="Pimpinan">Pimpinan</option>
+                    </select>
+                </div>
+                <p class="text-[11px] leading-relaxed text-slate-500">Akun yang didaftarkan menunggu persetujuan Pimpinan sebelum dapat login.</p>
+                <button type="submit" class="w-full py-3.5 bg-brand-blue text-white font-bold rounded-xl shadow-md hover:bg-blue-800 transition">Kirim Pendaftaran</button>
+            </form>
+        </div>
+    </div>
+
+<!-- MODAL TAMBAH/EDIT BERITA -->
+    <div id="modal-news" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 pr-12 shadow-2xl relative space-y-5 border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeNewsModal()" class="absolute top-4 right-5 text-slate-400 hover:text-slate-600 bg-slate-100 p-2 rounded-full transition">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+            <div class="text-center space-y-1">
+                <h3 id="news-modal-title" class="text-lg font-bold text-slate-900">Tambah Berita Baru</h3>
+                <p class="text-[11px] text-slate-500">PT Aplikanusa Lintasarta Samarinda</p>
+            </div>
+            <form id="form-news" onsubmit="handleNewsSubmit(event)" class="space-y-4 text-xs">
+                <input type="hidden" id="news-id">
+                <input type="hidden" id="news-old-image">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Judul Berita *</label>
+                    <input type="text" id="news-title" required class="w-full p-2.5 rounded-lg border border-slate-300">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Kategori *</label>
+                        <input type="text" id="news-category" list="news-category-options" required maxlength="100" placeholder="Ketik atau pilih kategori" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                        <datalist id="news-category-options">
+                            <option value="Backbone FO"></option>
+                            <option value="Layanan B2B"></option>
+                            <option value="Kegiatan OSP"></option>
+                            <option value="Infrastruktur"></option>
+                            <option value="Korporat"></option>
+                            <option value="Teknologi"></option>
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Tanggal Publikasi *</label>
+                        <input type="date" id="news-date" required class="w-full p-2.5 rounded-lg border border-slate-300 font-medium bg-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Gambar Utama</label>
+                    <input type="file" id="news-image-file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-brand-blue hover:file:bg-blue-100">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Ringkasan / Isi Singkat *</label>
+                    <textarea id="news-summary" required rows="4" class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 bg-brand-blue text-white font-bold rounded-xl shadow hover:bg-blue-800 transition">Simpan Berita</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH/EDIT PORTOFOLIO -->
+    <div id="modal-portfolio" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 pr-12 shadow-2xl relative space-y-5 border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <button onclick="closePortfolioModal()" class="absolute top-4 right-5 text-slate-400 hover:text-slate-600 bg-slate-100 p-2 rounded-full transition">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+            <div class="text-center space-y-1">
+                <h3 id="portfolio-modal-title" class="text-lg font-bold text-slate-900">Tambah Proyek Baru</h3>
+                <p class="text-[11px] text-slate-500">PT Aplikanusa Lintasarta Samarinda</p>
+            </div>
+            <form id="form-portfolio" onsubmit="handlePortfolioSubmit(event)" class="space-y-4 text-xs">
+                <input type="hidden" id="portfolio-id">
+                <input type="hidden" id="portfolio-old-image">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Judul Proyek *</label>
+                    <input type="text" id="portfolio-title" required class="w-full p-2.5 rounded-lg border border-slate-300">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Kategori *</label>
+                        <input type="text" id="portfolio-category" list="portfolio-category-options" required maxlength="100" placeholder="Ketik atau pilih kategori" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                        <datalist id="portfolio-category-options">
+                            <option value="Infrastruktur"></option>
+                            <option value="Perbankan"></option>
+                            <option value="Keamanan Siber"></option>
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Lokasi / Wilayah *</label>
+                        <input type="text" id="portfolio-location" required placeholder="Contoh: Samarinda" class="w-full p-2.5 rounded-lg border border-slate-300">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Gambar Proyek</label>
+                    <input type="file" id="portfolio-image-file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-brand-blue hover:file:bg-blue-100">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Ringkasan Proyek *</label>
+                    <textarea id="portfolio-summary" required rows="4" class="w-full p-2.5 rounded-lg border border-slate-300"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 bg-brand-blue text-white font-bold rounded-xl shadow hover:bg-blue-800 transition">Simpan Proyek</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL BACA BERITA LENGKAP -->
+    <div id="modal-read-news" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-8 shadow-2xl relative space-y-6 border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeReadNewsModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 bg-slate-100 p-2 rounded-full transition"><i class="ph ph-x text-sm"></i></button>
+            <div class="space-y-3">
+                <span id="read-news-category" class="px-3 py-1 bg-brand-blue text-white rounded-full text-[10px] font-bold">Kategori</span>
+                <h2 id="read-news-title" class="text-xl md:text-2xl font-extrabold text-slate-900 leading-snug">Judul Berita</h2>
+                <div class="flex items-center space-x-4 text-xs text-slate-400">
+                    <span id="read-news-date"><i class="ph ph-calendar mr-1"></i> Tanggal</span>
+                    <span>•</span>
+                    <span><i class="ph ph-user mr-1"></i> Admin Lintasarta Samarinda</span>
+                </div>
+            </div>
+
+            <div class="rounded-2xl overflow-hidden max-h-72">
+                <img id="read-news-image" src="" alt="Gambar Berita" class="w-full h-full object-cover">
+            </div>
+            <div class="space-y-4 text-xs md:text-sm text-slate-600 leading-relaxed">
+                <p id="read-news-summary" class="font-bold text-slate-800"></p>
+                <p id="read-news-content"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL LAPORAN PATROLI -->
+    <div id="modal-patrol-detail" class="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="patrol-detail-title">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative space-y-5 border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <button type="button" onclick="closePatrolDetail()" aria-label="Tutup detail laporan" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 bg-slate-100 p-2 rounded-full transition"><i class="ph ph-x text-sm"></i></button>
+            <div class="pr-10">
+                <p id="patrol-detail-status" class="inline-flex px-3 py-1 rounded-full text-[11px] font-bold"></p>
+                <h2 id="patrol-detail-title" class="mt-3 text-xl font-extrabold text-slate-900">Detail laporan patroli</h2>
+                <p id="patrol-detail-date" class="mt-1 text-xs text-slate-500"></p>
+            </div>
+            <div id="patrol-detail-fields" class="grid sm:grid-cols-2 gap-3 text-sm"></div>
+            <div id="patrol-detail-photo-container" class="hidden">
+                <img id="patrol-detail-photo" src="" alt="Foto laporan patroli" class="w-full max-h-80 object-contain rounded-2xl bg-slate-100">
+                <p id="patrol-detail-photo-fallback" class="hidden text-xs text-slate-500 p-4 bg-slate-50 rounded-xl">Foto bukti belum tersedia. Admin dapat mengunggah foto untuk laporan ini.</p>
+            </div>
+            <div id="patrol-detail-photo-upload" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                <div>
+                    <p class="text-sm font-bold text-slate-800">Unggah foto bukti</p>
+                    <p class="mt-1 text-xs text-slate-500">JPG, PNG, atau WebP maksimal 5 MB. Foto tersimpan privat dan tidak ditampilkan di beranda.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <input id="patrol-photo-upload-input" type="file" accept="image/jpeg,image/png,image/webp" class="min-w-0 flex-1 text-xs text-slate-600">
+                    <button id="patrol-photo-upload-button" type="button" onclick="uploadPatrolPhoto()" class="px-4 py-2.5 bg-brand-blue hover:bg-blue-800 text-white font-bold rounded-xl text-xs transition">Unggah Foto</button>
+                </div>
+                <p id="patrol-photo-upload-status" class="text-xs text-slate-600" role="status" aria-live="polite"></p>
+            </div>
+            <div id="patrol-detail-coordinates" class="text-xs text-slate-500"></div>
+        </div>
+    </div>
+
+    <!-- Footer Korporat -->
+    <footer class="bg-brand-navy text-white pt-10 pb-6 px-6 mt-auto border-t border-slate-800 shadow-2xl">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 lg:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+            <div class="space-y-4 md:col-span-2 lg:col-span-1">
+                <div class="flex items-center space-x-3">
+                    <img src="assets/images/logo.png" alt="Logo Lintasarta" class="h-8 w-auto object-contain brightness-0 invert" onerror="this.src='https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=120&q=80'">
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed max-w-sm">
+                    Cabang Samarinda & Kalimantan Timur. Penyedia layanan koneksi internet korporat, jaringan serat optik, cloud, dan keamanan siber terpercaya.
+                </p>
+                <div>
+                    <!-- Portal Login Admin di Footer -->
+                    <a href="javascript:void(0)" onclick="openLoginModal()" class="text-sky-400 text-xs font-bold hover:underline inline-flex items-center">
+                        <i class="ph ph-arrow-square-out mr-1 text-sm"></i> Portal Profil Korporat / Login Admin
+                    </a>
+                </div>
+                <div class="flex space-x-4 text-xl text-sky-400 pt-1">
+                    <a href="https://www.linkedin.com/company/lintasarta" target="_blank" rel="noopener noreferrer" class="hover:text-white transition" title="LinkedIn Lintasarta"><i class="ph ph-linkedin-logo"></i></a>
+                    <a href="https://twitter.com/Lintasarta" target="_blank" rel="noopener noreferrer" class="hover:text-white transition" title="X (Twitter) Lintasarta"><i class="ph ph-x-logo"></i></a>
+                    <a href="https://www.instagram.com/lintasarta.official/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition" title="Instagram Lintasarta"><i class="ph ph-instagram-logo"></i></a>
+                    <a href="https://www.facebook.com/LintasartaOfficial" target="_blank" rel="noopener noreferrer" class="hover:text-white transition" title="Facebook Lintasarta"><i class="ph ph-facebook-logo"></i></a>
+                    <a href="https://www.youtube.com/@Lintasarta_official" target="_blank" rel="noopener noreferrer" class="hover:text-white transition" title="YouTube Lintasarta"><i class="ph ph-youtube-logo"></i></a>
+                </div>
+            </div>
+            <div class="space-y-4 lg:col-span-1">
+                <div>
+                    <h4 class="font-bold text-xs uppercase tracking-wider text-sky-400">Jelajahi Situs</h4>
+                    <p class="text-[11px] text-slate-500 mt-1">Temukan informasi yang Anda butuhkan</p>
+                </div>
+                <ul class="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+                    <li><a href="javascript:void(0)" onclick="switchView('client'); switchPage('hero')" class="group flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-2.5 text-slate-300 transition hover:border-sky-500/50 hover:bg-slate-800 hover:text-white lg:gap-1 lg:px-2 lg:text-[10px]"><span class="flex items-center gap-2 lg:gap-1 lg:whitespace-nowrap"><i class="ph ph-house w-4 flex-none text-sky-400 lg:w-3 lg:text-[11px]"></i>Beranda</span><i class="ph ph-arrow-up-right flex-none text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-300 lg:text-[11px]"></i></a></li>
+                    <li><a href="javascript:void(0)" onclick="switchView('client'); switchPage('tentang')" class="group flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-2.5 text-slate-300 transition hover:border-sky-500/50 hover:bg-slate-800 hover:text-white lg:gap-1 lg:px-2 lg:text-[10px]"><span class="flex items-center gap-2 lg:gap-1 lg:whitespace-nowrap"><i class="ph ph-buildings w-4 flex-none text-sky-400 lg:w-3 lg:text-[11px]"></i>Tentang Kami</span><i class="ph ph-arrow-up-right flex-none text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-300 lg:text-[11px]"></i></a></li>
+                    <li><a href="javascript:void(0)" onclick="switchView('client'); switchPage('layanan')" class="group flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-2.5 text-slate-300 transition hover:border-sky-500/50 hover:bg-slate-800 hover:text-white lg:gap-1 lg:px-2 lg:text-[10px]"><span class="flex items-center gap-2 lg:gap-1 lg:whitespace-nowrap"><i class="ph ph-circles-three-plus w-4 flex-none text-sky-400 lg:w-3 lg:text-[11px]"></i>Layanan Kami</span><i class="ph ph-arrow-up-right flex-none text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-300 lg:text-[11px]"></i></a></li>
+                    <li><a href="javascript:void(0)" onclick="switchView('client'); switchPage('portofolio')" class="group flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-2.5 text-slate-300 transition hover:border-sky-500/50 hover:bg-slate-800 hover:text-white lg:gap-1 lg:px-2 lg:text-[10px]"><span class="flex items-center gap-2 lg:gap-1 lg:whitespace-nowrap"><i class="ph ph-briefcase w-4 flex-none text-sky-400 lg:w-3 lg:text-[11px]"></i>Portofolio Proyek</span><i class="ph ph-arrow-up-right flex-none text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-300 lg:text-[11px]"></i></a></li>
+                    <li><a href="javascript:void(0)" onclick="switchView('client'); switchPage('berita')" class="group flex min-h-11 items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-2.5 text-slate-300 transition hover:border-sky-500/50 hover:bg-slate-800 hover:text-white lg:gap-1 lg:px-2 lg:text-[10px]"><span class="flex items-center gap-2 lg:gap-1 lg:whitespace-nowrap"><i class="ph ph-newspaper w-4 flex-none text-sky-400 lg:w-3 lg:text-[11px]"></i>Berita & Kegiatan</span><i class="ph ph-arrow-up-right flex-none text-slate-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-300 lg:text-[11px]"></i></a></li>
+                </ul>
+            </div>
+            <div class="space-y-3 lg:col-span-1">
+                <h4 class="font-bold text-xs uppercase tracking-wider text-sky-400">Kontak & Lokasi</h4>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Jl. Wijaya Kusuma XII, Air Hitam, Kec. Samarinda Ulu, Kota Samarinda, Kalimantan Timur 75243<br>
+                    Telepon: (0541) 743-890<br>
+                    Email: samarinda@lintasarta.co.id
+                </p>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-4 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+            <p>&copy; 2026 PT Aplikanusa Lintasarta Cabang Samarinda & Kalimantan Timur. All rights reserved.</p>
+            <div class="flex space-x-6">
+                <span class="hover:text-white cursor-pointer transition">Kebijakan Privasi</span>
+                <span class="hover:text-white cursor-pointer transition">Syarat & Ketentuan</span>
+                <span class="hover:text-white cursor-pointer transition">Bantuan Teknis</span>
+            </div>
+        </div>
+    </footer>
+
+    <div id="patrol-print-content" class="hidden"></div>
+
+    <!-- Script Utama Terpisah -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="assets/js/script.js?v=20261202-patrol-print-4"></script>
+</body>
+</html>
